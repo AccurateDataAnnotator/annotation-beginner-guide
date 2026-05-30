@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beginner Quiz — Accurate Data Annotator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap');
+
+  :root {
+    --red: #E8000A;
+    --black: #0a0a0a;
+    --white: #ffffff;
+    --gray: #f4f4f4;
+    --dark-gray: #1a1a1a;
+    --mid-gray: #888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--black);
+    border-bottom: 2px solid var(--red);
+    padding: 1.2rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .logo-circle {
+    width: 44px; height: 44px;
+    border: 3px solid var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--white);
+    flex-shrink: 0;
+  }
+
+  .logo-text { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; line-height: 1.2; }
+  .logo-sub { font-size: 0.7rem; color: var(--mid-gray); font-weight: 400; font-family: 'DM Sans', sans-serif; }
+
+  .container { max-width: 760px; margin: 0 auto; padding: 3rem 2rem; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 0.5rem;
+  }
+
+  h1 span { color: var(--red); }
+
+  .subtitle {
+    color: var(--mid-gray);
+    font-size: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .progress-bar-wrap {
+    background: var(--dark-gray);
+    border-radius: 99px;
+    height: 6px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--red);
+    border-radius: 99px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 0.8rem;
+    color: var(--mid-gray);
+    margin-bottom: 0.5rem;
+  }
+
+  .question-card {
+    background: var(--dark-gray);
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .q-number {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--red);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+
+  .q-text {
+    font-size: 1.1rem;
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .option {
+    background: #222;
+    border: 2px solid #333;
+    border-radius: 10px;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--white);
+    text-align: left;
+    transition: all 0.2s ease;
+  }
+
+  .option:hover:not(:disabled) { border-color: var(--red); background: #2a0a0b; }
+  .option.correct { border-color: #22c55e; background: #052010; color: #86efac; }
+  .option.wrong { border-color: var(--red); background: #2a0005; color: #fca5a5; }
+  .option:disabled { cursor: default; }
+
+  .explanation {
+    margin-top: 1rem;
+    padding: 1rem 1.2rem;
+    background: #111;
+    border-left: 3px solid var(--red);
+    border-radius: 0 8px 8px 0;
+    font-size: 0.9rem;
+    color: #ccc;
+    line-height: 1.6;
+    display: none;
+  }
+
+  .explanation.show { display: block; animation: fadeIn 0.3s ease; }
+
+  .next-btn {
+    margin-top: 1.5rem;
+    background: var(--red);
+    color: var(--white);
+    border: none;
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    transition: opacity 0.2s;
+  }
+
+  .next-btn:hover { opacity: 0.85; }
+  .next-btn.show { display: inline-block; }
+
+  /* Results */
+  .results-card {
+    background: var(--dark-gray);
+    border: 1px solid #2a2a2a;
+    border-radius: 16px;
+    padding: 3rem 2rem;
+    text-align: center;
+    display: none;
+  }
+
+  .results-card.show { display: block; animation: fadeIn 0.4s ease; }
+
+  .score-ring {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: conic-gradient(var(--red) 0%, var(--red) var(--pct), #2a2a2a var(--pct), #2a2a2a 100%);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1.5rem;
+    position: relative;
+  }
+
+  .score-ring-inner {
+    width: 100px; height: 100px;
+    background: var(--dark-gray);
+    border-radius: 50%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+
+  .score-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--white); }
+  .score-total { font-size: 0.75rem; color: var(--mid-gray); }
+
+  .results-title { font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800; margin-bottom: 0.5rem; }
+  .results-msg { color: var(--mid-gray); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.6; }
+
+  .results-breakdown { text-align: left; margin-bottom: 2rem; }
+  .breakdown-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #2a2a2a;
+    font-size: 0.9rem;
+  }
+
+  .badge-correct { color: #22c55e; font-weight: 600; }
+  .badge-wrong { color: var(--red); font-weight: 600; }
+
+  .restart-btn {
+    background: transparent;
+    color: var(--white);
+    border: 2px solid var(--red);
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    margin-right: 1rem;
+    transition: all 0.2s;
+  }
+
+  .restart-btn:hover { background: var(--red); }
+
+  .ada-link {
+    display: inline-block;
+    color: var(--mid-gray);
+    font-size: 0.85rem;
+    margin-top: 1.5rem;
+    text-decoration: none;
+  }
+  .ada-link:hover { color: var(--white); }
+
+  footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--mid-gray);
+    font-size: 0.8rem;
+    border-top: 1px solid #1a1a1a;
+    margin-top: 3rem;
+  }
+
+  footer a { color: var(--red); text-decoration: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-circle">ADA</div>
+  <div>
+    <div class="logo-text">Accurate Data Annotator</div>
+    <div class="logo-sub">Beginner Knowledge Check</div>
+  </div>
+</header>
+
+<div class="container">
+  <h1>Test Your <span>Annotation</span> Knowledge</h1>
+  <p class="subtitle">10 questions · No time limit · Instant feedback on every answer</p>
+
+  <div class="progress-label" id="progressLabel">Question 1 of 10</div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div id="quizArea"></div>
+  <div class="results-card" id="resultsCard"></div>
+</div>
+
+<footer>
+  © 2026 <a href="https://github.com/AccurateDataAnnotator" target="_blank">Accurate Data Annotator</a> — Free for educational use
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "What is the primary purpose of data annotation?",
+    options: [
+      "To delete incorrect data from datasets",
+      "To label raw data so AI models can learn from it",
+      "To write code for AI systems",
+      "To test software for bugs"
+    ],
+    answer: 1,
+    explanation: "Data annotation means labeling raw data (text, images, audio, etc.) with meaningful tags so that AI models can understand patterns and learn from the data during training."
+  },
+  {
+    q: "A user asks an AI: 'Give me 5 tips in bullet points.' The AI responds with a numbered list of 5 tips. Has the AI followed the instruction?",
+    options: [
+      "Yes — the content is correct, so it passes",
+      "No — the format was specifically bullet points, not a numbered list",
+      "Yes — numbered lists and bullet points are the same thing",
+      "It depends on the platform guidelines"
+    ],
+    answer: 1,
+    explanation: "Instruction following means doing exactly what was asked. The user specified 'bullet points.' A numbered list is a different format. The response failed on the format instruction even though the content may be correct."
+  },
+  {
+    q: "Which of the following is an example of sentiment analysis?",
+    options: [
+      "Identifying the names of people mentioned in a news article",
+      "Deciding whether a product review is positive, negative, or neutral",
+      "Drawing boxes around objects in an image",
+      "Transcribing a spoken sentence into text"
+    ],
+    answer: 1,
+    explanation: "Sentiment analysis involves reading text and judging the emotional tone — positive, negative, or neutral. The other options describe NER (A), image annotation (C), and audio transcription (D)."
+  },
+  {
+    q: "What does RLHF stand for?",
+    options: [
+      "Real Language Human Feedback",
+      "Reinforcement Learning from Human Feedback",
+      "Remote Language for Human Features",
+      "Ranked Learning with Human Forms"
+    ],
+    answer: 1,
+    explanation: "RLHF stands for Reinforcement Learning from Human Feedback. It's the process by which AI models are trained using human ratings and preferences to produce better responses."
+  },
+  {
+    q: "You are rating two AI responses. Response A is long and detailed. Response B is short and directly answers the question. Which should you rate higher?",
+    options: [
+      "Response A — longer means more information",
+      "Response B — shorter is always better",
+      "Whichever one better addresses the user's actual question",
+      "They should always receive the same score"
+    ],
+    answer: 2,
+    explanation: "This is the 'length bias' trap. Length alone doesn't determine quality. Always evaluate responses based on how well they address the user's actual question — not how long they are."
+  },
+  {
+    q: "In Named Entity Recognition (NER), which label would you apply to the word 'Cairo' in this sentence: 'She traveled to Cairo last summer.'?",
+    options: [
+      "PERSON",
+      "DATE",
+      "LOC",
+      "ORG"
+    ],
+    answer: 2,
+    explanation: "'Cairo' is a city — a geographic location — so it receives the LOC (location) label. PERSON is for people's names, DATE is for time references, and ORG is for organizations."
+  },
+  {
+    q: "You're evaluating an AI response and you're not sure if the information is correct. What should you do?",
+    options: [
+      "Give it a high score if it sounds confident",
+      "Give it a low score just to be safe",
+      "Look it up using a reliable source before rating",
+      "Skip the task and move on"
+    ],
+    answer: 2,
+    explanation: "Annotators are responsible for accuracy. When in doubt, verify using a reliable source (search engine, encyclopedia, etc.) before assigning your rating. Rating based on 'sounding confident' is the confidence bias trap."
+  },
+  {
+    q: "Which of the following best describes what makes a 'good' annotator?",
+    options: [
+      "Works as fast as possible to complete more tasks",
+      "Applies personal judgment to override unclear guidelines",
+      "Is consistent, accurate, and follows guidelines precisely",
+      "Only works on tasks they are personally interested in"
+    ],
+    answer: 2,
+    explanation: "The most valued annotator skill is consistency — applying the same standard to similar examples, every time, according to the provided guidelines. Speed without accuracy leads to poor quality scores."
+  },
+  {
+    q: "A platform asks you to evaluate whether an AI response 'follows the prompt.' The user asked: 'Explain climate change. Don't mention politics.' The AI's response includes a paragraph about political debates over climate policy. How do you evaluate this?",
+    options: [
+      "Pass — the climate change explanation is accurate",
+      "Fail — the response violated a specific content constraint",
+      "Pass — political context helps understanding",
+      "Fail — the response is too long"
+    ],
+    answer: 1,
+    explanation: "The user gave an explicit constraint: 'Don't mention politics.' The AI violated this constraint regardless of whether the rest of the response was accurate. Instruction following failures must be flagged."
+  },
+  {
+    q: "Why do Arabic-English bilingual annotators have a competitive advantage in the current AI job market?",
+    options: [
+      "They can work faster than monolingual annotators",
+      "Bilingual evaluation tasks are less common, so they earn less",
+      "AI companies need annotators for multiple languages and bilingual tasks pay more with less competition",
+      "They don't — language skills don't affect annotation quality"
+    ],
+    answer: 2,
+    explanation: "AI companies are rapidly expanding into Arabic-language markets and need bilingual annotators to evaluate AI responses in both English and Arabic. These tasks have higher pay and significantly less competition than English-only tasks."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = [];
+
+function render() {
+  const quizArea = document.getElementById('quizArea');
+  if (current >= questions.length) {
+    showResults();
+    return;
+  }
+
+  const q = questions[current];
+  const pct = (current / questions.length) * 100;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Question ${current + 1} of ${questions.length}`;
+
+  quizArea.innerHTML = `
+    <div class="question-card">
+      <div class="q-number">Question ${current + 1}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">
+        ${q.options.map((opt, i) => `
+          <button class="option" onclick="selectAnswer(${i})">${opt}</button>
+        `).join('')}
+      </div>
+      <div class="explanation" id="explanation">${q.explanation}</div>
+      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">
+        ${current === questions.length - 1 ? 'See Results →' : 'Next Question →'}
+      </button>
+    </div>
+  `;
+}
+
+function selectAnswer(chosen) {
+  const q = questions[current];
+  const buttons = document.querySelectorAll('.option');
+  buttons.forEach(b => b.disabled = true);
+
+  if (chosen === q.answer) {
+    buttons[chosen].classList.add('correct');
+    score++;
+    answered.push({ q: q.q, correct: true });
+  } else {
+    buttons[chosen].classList.add('wrong');
+    buttons[q.answer].classList.add('correct');
+    answered.push({ q: q.q, correct: false });
+  }
+
+  document.getElementById('explanation').classList.add('show');
+  document.getElementById('nextBtn').classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  render();
+}
+
+function showResults() {
+  document.getElementById('quizArea').innerHTML = '';
+  document.getElementById('progressBar').style.width = '100%';
+  document.getElementById('progressLabel').textContent = 'Quiz Complete!';
+
+  const pct = Math.round((score / questions.length) * 100);
+  let msg = '';
+  if (pct === 100) msg = "Perfect score! You have an excellent foundation in data annotation concepts. You're ready to start applying to platforms.";
+  else if (pct >= 80) msg = "Great work! You understand most of the core concepts. Review the questions you missed, then check out the resources page for platforms to apply to.";
+  else if (pct >= 60) msg = "Good start! A few concepts need reinforcement. Re-read the modules for the questions you missed before applying to platforms.";
+  else msg = "Keep learning! Go back through the 5 modules and take the quiz again. Each attempt builds your understanding.";
+
+  const breakdown = answered.map((a, i) => `
+    <div class="breakdown-item">
+      <span>Q${i+1}: ${a.q.substring(0, 50)}...</span>
+      <span class="${a.correct ? 'badge-correct' : 'badge-wrong'}">${a.correct ? '✓ Correct' : '✗ Wrong'}</span>
+    </div>
+  `).join('');
+
+  const card = document.getElementById('resultsCard');
+  card.innerHTML = `
+    <div class="score-ring" style="--pct: ${pct}%">
+      <div class="score-ring-inner">
+        <div class="score-num">${score}/${questions.length}</div>
+        <div class="score-total">${pct}%</div>
+      </div>
+    </div>
+    <div class="results-title">${pct >= 80 ? '🎉 Well Done!' : pct >= 60 ? '📚 Almost There' : '🔄 Keep Practicing'}</div>
+    <p class="results-msg">${msg}</p>
+    <div class="results-breakdown">${breakdown}</div>
+    <button class="restart-btn" onclick="restartQuiz()">Try Again</button>
+    <a href="https://github.com/AccurateDataAnnotator/annotation-beginner-guide" target="_blank" class="ada-link">← Back to Full Guide</a>
+  `;
+  card.classList.add('show');
+}
+
+function restartQuiz() {
+  current = 0; score = 0; answered = [];
+  document.getElementById('resultsCard').classList.remove('show');
+  render();
+}
+
+render();
+</script>
+</body>
+</html>

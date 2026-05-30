@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Annotation Beginner Guide — Accurate Data Annotator</title>
+<meta name="description" content="A free, beginner-friendly guide to AI data annotation and LLM evaluation. Learn the basics, test yourself, and find your first annotation job.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+  :root {
+    --red: #E8000A;
+    --black: #080808;
+    --white: #ffffff;
+    --off-white: #f5f5f0;
+    --dark: #111111;
+    --mid: #1e1e1e;
+    --gray: #888;
+    --light-gray: #cccccc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--black);
+    color: var(--white);
+    overflow-x: hidden;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(8,8,8,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid #1a1a1a;
+    padding: 1rem 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .nav-logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; }
+  .nav-ring {
+    width: 40px; height: 40px;
+    border: 2.5px solid var(--red);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.8rem;
+    color: var(--white);
+  }
+  .nav-brand { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; color: var(--white); }
+
+  .nav-links { display: flex; gap: 1.5rem; list-style: none; }
+  .nav-links a { color: var(--gray); text-decoration: none; font-size: 0.9rem; transition: color 0.2s; }
+  .nav-links a:hover { color: var(--white); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 92vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 5rem 2rem 4rem;
+    max-width: 900px; margin: 0 auto;
+    position: relative;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    border: 1px solid #333; border-radius: 99px;
+    padding: 0.4rem 1rem; font-size: 0.8rem; color: var(--gray);
+    margin-bottom: 2rem; width: fit-content;
+  }
+  .hero-badge span { width: 6px; height: 6px; background: var(--red); border-radius: 50%; display: inline-block; }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 8vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.02em;
+    margin-bottom: 1.5rem;
+  }
+
+  h1 em { font-style: normal; color: var(--red); }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2.5vw, 1.2rem);
+    color: var(--light-gray);
+    line-height: 1.7;
+    max-width: 600px;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-ctas { display: flex; gap: 1rem; flex-wrap: wrap; }
+
+  .btn-primary {
+    background: var(--red);
+    color: var(--white);
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:hover { opacity: 0.85; }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--white);
+    border: 1.5px solid #333;
+    padding: 0.9rem 2rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    text-decoration: none;
+    transition: border-color 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--red); }
+
+  .hero-stats {
+    display: flex; gap: 2.5rem; flex-wrap: wrap;
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid #1a1a1a;
+  }
+
+  .stat-item { }
+  .stat-num { font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: var(--white); }
+  .stat-label { font-size: 0.8rem; color: var(--gray); margin-top: 0.2rem; }
+
+  /* ── SECTION COMMON ── */
+  section { max-width: 900px; margin: 0 auto; padding: 5rem 2rem; }
+
+  .section-tag {
+    font-size: 0.75rem; font-weight: 600; color: var(--red);
+    text-transform: uppercase; letter-spacing: 0.12em;
+    margin-bottom: 1rem;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .section-intro {
+    color: var(--gray);
+    font-size: 1rem;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    max-width: 560px;
+  }
+
+  /* ── MODULES GRID ── */
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .module-card {
+    background: var(--mid);
+    border: 1px solid #2a2a2a;
+    border-radius: 14px;
+    padding: 1.75rem;
+    text-decoration: none;
+    color: var(--white);
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .module-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--red);
+    transform: scaleX(0); transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+
+  .module-card:hover { border-color: #444; transform: translateY(-3px); }
+  .module-card:hover::before { transform: scaleX(1); }
+
+  .module-num {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 0.75rem; color: var(--red);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    margin-bottom: 0.75rem;
+  }
+
+  .module-title {
+    font-family: 'Syne', sans-serif; font-weight: 700;
+    font-size: 1rem; margin-bottom: 0.6rem; line-height: 1.3;
+  }
+
+  .module-desc { font-size: 0.85rem; color: var(--gray); line-height: 1.5; }
+
+  .module-arrow {
+    margin-top: 1.25rem;
+    color: var(--red);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  /* ── WHAT YOU LEARN ── */
+  .learn-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+  }
+
+  .learn-item {
+    background: var(--mid);
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 1.5rem;
+  }
+
+  .learn-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+  .learn-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.4rem; }
+  .learn-text { font-size: 0.82rem; color: var(--gray); line-height: 1.5; }
+
+  /* ── QUIZ BANNER ── */
+  .quiz-banner {
+    background: linear-gradient(135deg, var(--red) 0%, #8B0005 100%);
+    border-radius: 16px;
+    padding: 3rem 2.5rem;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 2rem; flex-wrap: wrap;
+  }
+
+  .quiz-banner-text h3 {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .quiz-banner-text p { font-size: 0.95rem; opacity: 0.85; line-height: 1.5; }
+
+  .btn-white {
+    background: var(--white);
+    color: var(--red);
+    padding: 0.85rem 2rem;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 0.95rem;
+    text-decoration: none; white-space: nowrap;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+  .btn-white:hover { opacity: 0.9; }
+
+  /* ── SOCIAL ── */
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 1rem;
+  }
+
+  .social-card {
+    background: var(--mid);
+    border: 1px solid #2a2a2a;
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-decoration: none;
+    color: var(--white);
+    transition: all 0.2s;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+
+  .social-card:hover { border-color: var(--red); background: #1a0001; }
+  .social-icon { font-size: 1.2rem; }
+  .social-name { font-size: 0.85rem; font-weight: 600; }
+  .social-handle { font-size: 0.75rem; color: var(--gray); margin-top: 0.1rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid #1a1a1a;
+    padding: 2rem;
+    text-align: center;
+    color: var(--gray);
+    font-size: 0.8rem;
+  }
+
+  footer a { color: var(--red); text-decoration: none; }
+
+  /* ── DIVIDER ── */
+  .divider { border: none; border-top: 1px solid #1a1a1a; margin: 0; }
+
+  /* ── ANIMATIONS ── */
+  .fade-in { opacity: 0; transform: translateY(20px); transition: all 0.6s ease; }
+  .fade-in.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 600px) {
+    nav .nav-links { display: none; }
+    .quiz-banner { flex-direction: column; }
+    .hero-stats { gap: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-ring">ADA</div>
+    <span class="nav-brand">Accurate Data Annotator</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#modules">Modules</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#resources">Resources</a></li>
+    <li><a href="https://github.com/AccurateDataAnnotator" target="_blank">GitHub ↗</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div style="max-width:900px; margin: 0 auto; padding: 0 2rem;">
+  <div class="hero">
+    <div class="hero-badge">
+      <span></span>
+      Free · Beginner-Friendly · No Experience Required
+    </div>
+
+    <h1>Break Into <em>AI Data</em><br>Annotation</h1>
+
+    <p class="hero-sub">
+      A practical, self-paced guide for anyone starting in AI data annotation and LLM evaluation — with a special focus on Arabic-English bilingual professionals.
+    </p>
+
+    <div class="hero-ctas">
+      <a href="#modules" class="btn-primary">Start Learning →</a>
+      <a href="quizzes/beginner-quiz.html" class="btn-outline">Take the Quiz</a>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">5</div>
+        <div class="stat-label">Learning Modules</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">10</div>
+        <div class="stat-label">Quiz Questions</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Free</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Retakes</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- WHAT YOU'LL LEARN -->
+<section class="fade-in">
+  <div class="section-tag">Why This Guide?</div>
+  <h2>Everything a Beginner Needs</h2>
+  <p class="section-intro">No jargon. No paywalls. Just clear, honest content that gets you from zero to job-ready.</p>
+
+  <div class="learn-grid">
+    <div class="learn-item">
+      <div class="learn-icon">🎯</div>
+      <div class="learn-title">What Annotation Actually Is</div>
+      <div class="learn-text">Understand what annotators do, who hires them, and how it connects to AI you use every day.</div>
+    </div>
+    <div class="learn-item">
+      <div class="learn-icon">📋</div>
+      <div class="learn-title">Types of Annotation Work</div>
+      <div class="learn-text">Text, images, audio, LLM evaluation — learn which type fits your skills and background.</div>
+    </div>
+    <div class="learn-item">
+      <div class="learn-icon">⭐</div>
+      <div class="learn-title">How to Rate & Rank AI</div>
+      <div class="learn-text">Master the most in-demand skill: evaluating AI responses fairly, accurately, and consistently.</div>
+    </div>
+    <div class="learn-item">
+      <div class="learn-icon">📌</div>
+      <div class="learn-title">Instruction Following</div>
+      <div class="learn-text">Learn the concept that makes or breaks your assessment scores on every platform.</div>
+    </div>
+    <div class="learn-item">
+      <div class="learn-icon">🌍</div>
+      <div class="learn-title">Where to Find Work</div>
+      <div class="learn-text">Curated list of remote-friendly platforms with notes on payment and eligibility.</div>
+    </div>
+    <div class="learn-item">
+      <div class="learn-icon">🏆</div>
+      <div class="learn-title">Bilingual Advantage</div>
+      <div class="learn-text">Arabic-English bilinguals have a concrete edge. This guide shows you how to use it.</div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- MODULES -->
+<section id="modules" class="fade-in">
+  <div class="section-tag">Self-Paced Modules</div>
+  <h2>Start from Module 01</h2>
+  <p class="section-intro">Five short, focused modules. Read in order or jump to what you need.</p>
+
+  <div class="modules-grid">
+    <a class="module-card" href="modules/01-what-is-annotation.md">
+      <div class="module-num">Module 01</div>
+      <div class="module-title">What Is Data Annotation?</div>
+      <div class="module-desc">Definition, purpose, and how annotation connects to every AI product you've ever used.</div>
+      <div class="module-arrow">Read module →</div>
+    </a>
+    <a class="module-card" href="modules/02-types-of-annotation.md">
+      <div class="module-num">Module 02</div>
+      <div class="module-title">Types of Annotation</div>
+      <div class="module-desc">Text, image, audio, video, and LLM evaluation — what each involves and which suits you.</div>
+      <div class="module-arrow">Read module →</div>
+    </a>
+    <a class="module-card" href="modules/03-text-annotation-basics.md">
+      <div class="module-num">Module 03</div>
+      <div class="module-title">Text Annotation Basics</div>
+      <div class="module-desc">Sentiment analysis, NER, classification, and intent labeling — with practice examples.</div>
+      <div class="module-arrow">Read module →</div>
+    </a>
+    <a class="module-card" href="modules/04-rating-and-ranking.md">
+      <div class="module-num">Module 04</div>
+      <div class="module-title">Rating & Ranking AI Responses</div>
+      <div class="module-desc">How RLHF works, what to evaluate, and the cognitive biases that trip up beginners.</div>
+      <div class="module-arrow">Read module →</div>
+    </a>
+    <a class="module-card" href="modules/05-instruction-following.md">
+      <div class="module-num">Module 05</div>
+      <div class="module-title">Instruction Following</div>
+      <div class="module-desc">The most important evaluation criterion — and how to apply it consistently and correctly.</div>
+      <div class="module-arrow">Read module →</div>
+    </a>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- QUIZ BANNER -->
+<section id="quiz" class="fade-in" style="padding-top: 4rem; padding-bottom: 4rem;">
+  <div class="quiz-banner">
+    <div class="quiz-banner-text">
+      <h3>Test What You've Learned</h3>
+      <p>10 questions. Instant feedback on every answer.<br>See your score and find out where to focus next.</p>
+    </div>
+    <a href="quizzes/beginner-quiz.html" class="btn-white">Take the Quiz →</a>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- RESOURCES -->
+<section id="resources" class="fade-in">
+  <div class="section-tag">Resources</div>
+  <h2>Platforms & Tools</h2>
+  <p class="section-intro">Ready to apply? Check the curated resources file for platforms, free tools, and tips for getting hired.</p>
+  <a href="resources/platforms-and-tools.md" class="btn-outline" style="display:inline-block;">View All Resources →</a>
+</section>
+
+<hr class="divider">
+
+<!-- CONNECT -->
+<section class="fade-in">
+  <div class="section-tag">Stay Connected</div>
+  <h2>Follow ADA for Updates</h2>
+  <p class="section-intro">New guides, platform alerts, and annotation tips — across all our channels.</p>
+
+  <div class="social-grid">
+    <a class="social-card" href="https://github.com/AccurateDataAnnotator" target="_blank">
+      <div class="social-icon">🐙</div>
+      <div>
+        <div class="social-name">GitHub</div>
+        <div class="social-handle">AccurateDataAnnotator</div>
+      </div>
+    </a>
+    <a class="social-card" href="https://www.linkedin.com/company/accurate-data-annotator/" target="_blank">
+      <div class="social-icon">💼</div>
+      <div>
+        <div class="social-name">LinkedIn</div>
+        <div class="social-handle">Accurate Data Annotator</div>
+      </div>
+    </a>
+    <a class="social-card" href="https://www.youtube.com/@AccurateDataAnnotator" target="_blank">
+      <div class="social-icon">▶️</div>
+      <div>
+        <div class="social-name">YouTube</div>
+        <div class="social-handle">@AccurateDataAnnotator</div>
+      </div>
+    </a>
+    <a class="social-card" href="https://x.com/ADataAnnotator" target="_blank">
+      <div class="social-icon">🐦</div>
+      <div>
+        <div class="social-name">X / Twitter</div>
+        <div class="social-handle">@ADataAnnotator</div>
+      </div>
+    </a>
+    <a class="social-card" href="https://www.facebook.com/profile.php?id=61572122864005" target="_blank">
+      <div class="social-icon">📘</div>
+      <div>
+        <div class="social-name">Facebook</div>
+        <div class="social-handle">Accurate Data Annotator</div>
+      </div>
+    </a>
+    <a class="social-card" href="https://www.instagram.com/adataannotator/" target="_blank">
+      <div class="social-icon">📸</div>
+      <div>
+        <div class="social-name">Instagram</div>
+        <div class="social-handle">@adataannotator</div>
+      </div>
+    </a>
+  </div>
+</section>
+
+<footer>
+  © 2026 <a href="https://github.com/AccurateDataAnnotator" target="_blank">Accurate Data Annotator</a> — Free for educational use &nbsp;·&nbsp;
+  <a href="https://github.com/AccurateDataAnnotator/annotation-beginner-guide" target="_blank">View on GitHub</a>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) entry.target.classList.add('visible');
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
